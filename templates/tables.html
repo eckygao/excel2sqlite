@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tables - SQLite Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            position: relative;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        
+        .sidebar h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .table-list {
+            list-style: none;
+        }
+        
+        .table-item {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-item:hover {
+            background: #f5f7ff;
+            color: #667eea;
+        }
+        
+        .table-item.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .table-item-name {
+            flex: 1;
+        }
+        
+        .table-item-delete {
+            opacity: 0;
+            transition: opacity 0.3s;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .table-item:hover .table-item-delete {
+            opacity: 1;
+        }
+        
+        .table-item-delete:hover {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+        
+        .table-item.active .table-item-delete:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .content-header h2 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            color: #667eea;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .schema-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .schema-table thead {
+            background: #f5f7ff;
+        }
+        
+        .schema-table th,
+        .schema-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .schema-table th {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .schema-table td {
+            color: #666;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .data-table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .pagination-info {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .sidebar-query-button {
+            width: 100%;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .sidebar-query-button .btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 15px 0;
+            z-index: 10;
+        }
+        
+        .stat-card {
+            background: #f5f7ff;
+            padding: 15px;
+            border-radius: 6px;
+            width: 200px;
+            flex-shrink: 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-link">← Back to Databases</a>
+            <h1>Database Tables</h1>
+            <p>Database: <strong id="db-name">{{ db_name }}</strong></p>
+        </div>
+        
+        <div class="layout">
+            <div class="sidebar">
+                <h2>Tables</h2>
+                <ul class="table-list" id="table-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading tables...</p>
+                    </div>
+                </ul>
+                <div class="sidebar-query-button">
+                    <button class="btn btn-primary" onclick="goToQuery()" title="SQL查询">
+                        🔍 Query
+                    </button>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <div id="no-selection" class="empty-state">
+                    <div style="font-size: 64px; margin-bottom: 20px;">📊</div>
+                    <h3 style="color: #333; margin-bottom: 10px;">Select a table to view</h3>
+                    <p style="color: #666;">Choose a table from the sidebar to view its schema and data</p>
+                </div>
+                
+                <div id="table-view" style="display: none;">
+                    <div class="content-header">
+                        <h2 id="table-title">Table Name</h2>
+                    </div>
+                    
+                    <div class="stats" id="table-stats"></div>
+                    
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab('data')">Data</div>
+                        <div class="tab" onclick="switchTab('schema')">Schema</div>
+                    </div>
+                    
+                    <div id="data-tab" class="tab-content active">
+                        <div class="data-table-wrapper">
+                            <table class="schema-table" id="data-table">
+                                <thead id="data-header"></thead>
+                                <tbody id="data-body"></tbody>
+                            </table>
+                        </div>
+                        <div class="pagination">
+                            <div class="pagination-info" id="pagination-info"></div>
+                            <div class="pagination-controls">
+                                <button class="btn btn-secondary" id="prev-btn" onclick="previousPage()">Previous</button>
+                                <button class="btn btn-secondary" id="next-btn" onclick="nextPage()">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="schema-tab" class="tab-content">
+                        <table class="schema-table" id="schema-table">
+                            <thead>
+                                <tr>
+                                    <th>Column</th>
+                                    <th>Type</th>
+                                    <th>Nullable</th>
+                                    <th>Default</th>
+                                    <th>Primary Key</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schema-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+    <script>
+        const dbName = '{{ db_name }}';
+        let currentTable = null;
+        let currentPage = 0;
+        const pageSize = 50;
+        let totalRows = 0;
+        
+        async function loadTables() {
+            try {
+                // Connect to database first
+                const dbPath = `databases/${dbName}`;
+                await fetch('/api/connect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ path: dbPath })
+                });
+                
+                // Get tables
+                const response = await fetch('/api/tables');
+                const data = await response.json();
+                
+                const list = document.getElementById('table-list');
+                
+                if (data.tables.length === 0) {
+                    list.innerHTML = '<div class="empty-state"><p>No tables found</p></div>';
+                } else {
+                    list.innerHTML = data.tables.map(table => `
+                        <li class="table-item" onclick="selectTable('${table}')">
+                            <span class="table-item-name">${table}</span>
+                            <span class="table-item-delete" onclick="event.stopPropagation(); deleteTable('${table}')">×</span>
+                        </li>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading tables:', error);
+            }
+        }
+        
+        async function selectTable(tableName) {
+            currentTable = tableName;
+            currentPage = 0;
+            
+            // Update UI
+            document.querySelectorAll('.table-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.table-item').classList.add('active');
+            
+            document.getElementById('no-selection').style.display = 'none';
+            document.getElementById('table-view').style.display = 'block';
+            document.getElementById('table-title').textContent = tableName;
+            
+            // Load table data
+            await Promise.all([
+                loadTableSchema(tableName),
+                loadTableData(tableName)
+            ]);
+        }
+        
+        async function loadTableSchema(tableName) {
+            try {
+                const response = await fetch(`/api/tables/${tableName}/schema`);
+                const data = await response.json();
+                
+                const tbody = document.getElementById('schema-body');
+                tbody.innerHTML = data.schema.map(col => {
+                    // Format nullable display
+                    const nullableDisplay = col.notnull 
+                        ? '<span class="badge badge-warning">NOT NULL</span>' 
+                        : '<span class="badge badge-info">NULLABLE</span>';
+                    
+                    // Format default value display
+                    const defaultDisplay = col.default !== null && col.default !== undefined 
+                        ? `<code style="background: #f0f0f0; padding: 2px 6px; border-radius: 3px;">${col.default}</code>` 
+                        : '<span style="color: #999;">-</span>';
+                    
+                    // Format primary key display
+                    const pkDisplay = col.pk 
+                        ? '<span class="badge badge-success">YES</span>' 
+                        : '<span style="color: #999;">No</span>';
+                    
+                    return `
+                        <tr>
+                            <td><strong>${col.name}</strong></td>
+                            <td><span class="badge badge-primary">${col.type}</span></td>
+                            <td>${nullableDisplay}</td>
+                            <td>${defaultDisplay}</td>
+                            <td>${pkDisplay}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading schema:', error);
+            }
+        }
+        
+        async function loadTableData(tableName) {
+            try {
+                const offset = currentPage * pageSize;
+                const response = await fetch(`/api/tables/${tableName}/data?limit=${pageSize}&offset=${offset}`);
+                const data = await response.json();
+                
+                totalRows = data.total_rows;
+                
+                // Update stats
+                const stats = document.getElementById('table-stats');
+                stats.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-label">Total Rows</div>
+                        <div class="stat-value">${data.total_rows.toLocaleString()}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Columns</div>
+                        <div class="stat-value">${data.columns.length}</div>
+                    </div>
+                `;
+                
+                // Update table
+                const thead = document.getElementById('data-header');
+                thead.innerHTML = '<tr>' + data.columns.map(col => `<th>${col}</th>`).join('') + '</tr>';
+                
+                const tbody = document.getElementById('data-body');
+                if (data.rows.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; color: #999;">No data</td></tr>';
+                } else {
+                    tbody.innerHTML = data.rows.map(row => 
+                        '<tr>' + row.map(cell => `<td>${cell !== null ? cell : '<em style="color: #999;">NULL</em>'}</td>`).join('') + '</tr>'
+                    ).join('');
+                }
+                
+                // Update pagination
+                updatePagination();
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+        
+        function updatePagination() {
+            const start = currentPage * pageSize + 1;
+            const end = Math.min((currentPage + 1) * pageSize, totalRows);
+            
+            document.getElementById('pagination-info').textContent = 
+                `Showing ${start}-${end} of ${totalRows.toLocaleString()} rows`;
+            
+            document.getElementById('prev-btn').disabled = currentPage === 0;
+            document.getElementById('next-btn').disabled = end >= totalRows;
+        }
+        
+        function previousPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                loadTableData(currentTable);
+            }
+        }
+        
+        function nextPage() {
+            if ((currentPage + 1) * pageSize < totalRows) {
+                currentPage++;
+                loadTableData(currentTable);
+            }
+        }
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+        
+        async function deleteTable(tableName) {
+            if (!confirm(`Are you sure you want to delete table "${tableName}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/tables/${tableName}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert(data.message);
+                    if (currentTable === tableName) {
+                        document.getElementById('no-selection').style.display = 'block';
+                        document.getElementById('table-view').style.display = 'none';
+                        currentTable = null;
+                    }
+                    loadTables();
+                } else {
+                    alert(data.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        
+        async function exportTableData() {
+            if (!currentTable) {
+                alert('Please select a table first');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        db_name: dbName,
+                        table_name: currentTable
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `${currentTable}.csv`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(url);
+                    alert(`Table "${currentTable}" exported successfully`);
+                } else {
+                    const data = await response.json();
+                    alert('Export failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function goToQuery() {
+            // 支持直接跳转到查询页面，无需先选择表名
+            window.location.href = `/query/${dbName}`;
+        }
+        
+        // Load tables on page load
+        loadTables();
+    </script>
+</body>
+</html>

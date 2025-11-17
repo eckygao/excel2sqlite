@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Data - SQLite Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .file-upload {
+            border: 2px dashed #e0e0e0;
+            border-radius: 6px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+        
+        .file-upload:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+        
+        .file-upload.dragover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .file-upload-icon {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .file-upload-text {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .file-upload-text strong {
+            color: #667eea;
+        }
+        
+        .file-info {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f5f7ff;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .file-info.show {
+            display: block;
+        }
+        
+        .file-info-text {
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+        
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .btn-cancel:hover {
+            background: #d0d0d0;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .sheets-section {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .sheets-section.show {
+            display: block;
+        }
+        
+        .sheets-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .sheets-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .sheet-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .sheet-card:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+        
+        .sheet-card.selected {
+            border-color: #667eea;
+            background: #f5f7ff;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+        
+        .sheet-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .sheet-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .sheet-preview {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .sheet-preview.show {
+            display: block;
+        }
+        
+        .sheet-preview-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            overflow-x: auto;
+            display: block;
+        }
+        
+        .preview-table thead {
+            background: #f5f7ff;
+        }
+        
+        .preview-table th,
+        .preview-table td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .preview-table th {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .preview-table td {
+            color: #666;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal-dialog {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .modal-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .csv-preview-section {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .csv-preview-section.show {
+            display: block;
+        }
+        
+        .preview-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-link">← Back to Databases</a>
+            <h1>Import Data</h1>
+            <p>Database: <strong id="db-name">{{ db_name }}</strong></p>
+        </div>
+        
+        <div id="alert" class="alert"></div>
+        
+        <div class="card">
+            <form id="import-form">
+                <div class="form-group">
+                    <label>Data File (CSV, XLSX, XLS)</label>
+                    <div class="file-upload" id="file-upload">
+                        <input type="file" id="file-input" accept=".csv,.xlsx,.xls" required>
+                        <div class="file-upload-icon">📁</div>
+                        <div class="file-upload-text">
+                            <strong>Click to upload</strong> or drag and drop<br>
+                            CSV, XLSX, or XLS files (up to 4GB)
+                        </div>
+                    </div>
+                    <div class="file-info" id="file-info">
+                        <div class="file-info-text" id="file-info-text"></div>
+                    </div>
+                </div>
+                
+                <!-- Excel Sheet Selection Section -->
+                <div class="sheets-section" id="sheets-section">
+                    <div class="sheets-title">📊 Select Sheet to Import</div>
+                    <div class="sheets-list" id="sheets-list"></div>
+                    
+                    <div class="sheet-preview" id="sheet-preview">
+                        <div class="sheet-preview-title">Preview (first 3 rows)</div>
+                        <div style="overflow-x: auto;">
+                            <table class="preview-table" id="preview-table">
+                                <thead id="preview-header"></thead>
+                                <tbody id="preview-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CSV Preview Section -->
+                <div class="csv-preview-section" id="csv-preview-section">
+                    <div class="preview-title">Preview (first 5 rows)</div>
+                    <div style="overflow-x: auto;">
+                        <table class="preview-table" id="csv-preview-table">
+                            <thead id="csv-preview-header"></thead>
+                            <tbody id="csv-preview-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 10px; color: #666;">Processing file...</p>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" id="reset-btn" style="display: none;">Reset</button>
+                    <button type="submit" class="btn btn-primary" id="import-btn" disabled>Import Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Table Name Modal Dialog -->
+    <div class="modal-overlay" id="table-name-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">Specify Target Table Name</div>
+            <div class="modal-body">
+                <input type="text" class="modal-input" id="modal-table-name" placeholder="Enter table name" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" id="modal-cancel-btn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="modal-confirm-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const dbName = '{{ db_name }}';
+        const fileUpload = document.getElementById('file-upload');
+        const fileInput = document.getElementById('file-input');
+        const fileInfo = document.getElementById('file-info');
+        const fileInfoText = document.getElementById('file-info-text');
+        const sheetsSection = document.getElementById('sheets-section');
+        const sheetsList = document.getElementById('sheets-list');
+        const sheetPreview = document.getElementById('sheet-preview');
+        const previewHeader = document.getElementById('preview-header');
+        const previewBody = document.getElementById('preview-body');
+        const csvPreviewSection = document.getElementById('csv-preview-section');
+        const csvPreviewHeader = document.getElementById('csv-preview-header');
+        const csvPreviewBody = document.getElementById('csv-preview-body');
+        const importForm = document.getElementById('import-form');
+        const importBtn = document.getElementById('import-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const loading = document.getElementById('loading');
+        const alert = document.getElementById('alert');
+        const tableNameModal = document.getElementById('table-name-modal');
+        const modalTableName = document.getElementById('modal-table-name');
+        const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+        const modalCancelBtn = document.getElementById('modal-cancel-btn');
+        
+        let selectedSheet = null;
+        let excelSheets = [];
+        let currentFile = null;
+        
+        // File upload click
+        fileUpload.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        // Drag and drop
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+        
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+        
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file) {
+                currentFile = file;
+                fileInfoText.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+                fileInfo.classList.add('show');
+                
+                // Check file type
+                if (file.name.endsWith('.csv')) {
+                    previewCSV(file);
+                } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
+                    previewExcel(file);
+                }
+            }
+        }
+        
+        function previewExcel(file) {
+            loading.classList.add('show');
+            sheetsSection.classList.remove('show');
+            csvPreviewSection.classList.remove('show');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            fetch('/api/preview-excel', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.classList.remove('show');
+                
+                if (data.success) {
+                    excelSheets = data.sheets;
+                    renderSheetCards();
+                    sheetsSection.classList.add('show');
+                    importBtn.disabled = true;
+                    resetBtn.style.display = 'inline-block';
+                } else {
+                    showAlert(data.error || 'Failed to preview Excel file', 'error');
+                    resetForm();
+                }
+            })
+            .catch(error => {
+                loading.classList.remove('show');
+                showAlert('Error: ' + error.message, 'error');
+                resetForm();
+            });
+        }
+        
+        function renderSheetCards() {
+            sheetsList.innerHTML = '';
+            excelSheets.forEach((sheet, index) => {
+                const card = document.createElement('div');
+                card.className = 'sheet-card';
+                card.innerHTML = `
+                    <div class="sheet-name">${sheet.name}</div>
+                    <div class="sheet-meta">${sheet.total_rows} rows × ${sheet.columns.length} cols</div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    selectSheet(index, card);
+                });
+                
+                sheetsList.appendChild(card);
+            });
+        }
+        
+        function selectSheet(index, cardElement) {
+            // Remove previous selection
+            document.querySelectorAll('.sheet-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select new sheet
+            cardElement.classList.add('selected');
+            selectedSheet = excelSheets[index];
+            
+            // Show preview
+            renderSheetPreview(selectedSheet);
+            sheetPreview.classList.add('show');
+            
+            // Enable import button
+            importBtn.disabled = false;
+        }
+        
+        function renderSheetPreview(sheet) {
+            previewHeader.innerHTML = '<tr>' + sheet.columns.map(col => `<th>${col}</th>`).join('') + '</tr>';
+            previewBody.innerHTML = sheet.data.map(row => 
+                '<tr>' + row.map(cell => `<td>${cell !== null ? cell : ''}</td>`).join('') + '</tr>'
+            ).join('');
+        }
+        
+        function previewCSV(file) {
+            loading.classList.add('show');
+            sheetsSection.classList.remove('show');
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                loading.classList.remove('show');
+                
+                const text = e.target.result;
+                const lines = text.split('\n').filter(line => line.trim());
+                
+                if (lines.length === 0) {
+                    showAlert('CSV file is empty', 'error');
+                    return;
+                }
+                
+                // Parse header
+                const headers = parseCSVLine(lines[0]);
+                csvPreviewHeader.innerHTML = '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+                
+                // Parse first 5 rows
+                const rows = lines.slice(1, 6).map(line => parseCSVLine(line));
+                csvPreviewBody.innerHTML = rows.map(row => 
+                    '<tr>' + row.map(cell => `<td>${cell}</td>`).join('') + '</tr>'
+                ).join('');
+                
+                csvPreviewSection.classList.add('show');
+                importBtn.disabled = false;
+                resetBtn.style.display = 'inline-block';
+            };
+            reader.readAsText(file);
+        }
+        
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            
+            return result;
+        }
+        
+        function showAlert(message, type) {
+            alert.textContent = message;
+            alert.className = `alert alert-${type} show`;
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+        
+        function resetForm() {
+            fileInput.value = '';
+            fileInfo.classList.remove('show');
+            sheetsSection.classList.remove('show');
+            csvPreviewSection.classList.remove('show');
+            sheetPreview.classList.remove('show');
+            importBtn.disabled = true;
+            resetBtn.style.display = 'none';
+            selectedSheet = null;
+            excelSheets = [];
+            currentFile = null;
+        }
+        
+        resetBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            resetForm();
+        });
+        
+        // Modal handlers
+        modalCancelBtn.addEventListener('click', () => {
+            tableNameModal.classList.remove('show');
+        });
+        
+        modalConfirmBtn.addEventListener('click', () => {
+            const tableName = modalTableName.value.trim();
+            if (!tableName) {
+                showAlert('Please enter a table name', 'error');
+                return;
+            }
+            
+            tableNameModal.classList.remove('show');
+            performImport(tableName);
+        });
+        
+        // Allow Enter key in modal
+        modalTableName.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                modalConfirmBtn.click();
+            }
+        });
+        
+        // Form submit
+        importForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentFile) {
+                showAlert('Please select a file', 'error');
+                return;
+            }
+            
+            // Show modal to get table name
+            modalTableName.value = '';
+            tableNameModal.classList.add('show');
+            modalTableName.focus();
+        });
+        
+        function performImport(tableName) {
+            const formData = new FormData();
+            formData.append('db_name', dbName);
+            formData.append('table_name', tableName);
+            formData.append('file', currentFile);
+            
+            // For Excel files, add sheet name if selected
+            if (selectedSheet) {
+                formData.append('sheet_name', selectedSheet.name);
+            }
+            
+            importBtn.disabled = true;
+            loading.classList.add('show');
+            loading.querySelector('p').textContent = 'Importing data...';
+            
+            fetch('/api/import', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                const isOk = response.ok;
+                return response.json().then(data => ({ isOk, data }));
+            })
+            .then(({ isOk, data }) => {
+                loading.classList.remove('show');
+                
+                if (isOk) {
+                    showAlert(data.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = `/tables/${dbName}`;
+                    }, 2000);
+                } else {
+                    showAlert(data.error || 'Import failed', 'error');
+                    importBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                loading.classList.remove('show');
+                showAlert('Error: ' + error.message, 'error');
+                importBtn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>

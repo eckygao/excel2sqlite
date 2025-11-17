@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Query - SQLite Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        
+        .sidebar h2 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        
+        .sidebar h3 {
+            color: #666;
+            font-size: 14px;
+            margin: 15px 0 10px 0;
+            font-weight: 600;
+        }
+        
+        .table-list {
+            list-style: none;
+        }
+        
+        .table-item {
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .table-item:hover {
+            background: #f5f7ff;
+            color: #667eea;
+        }
+        
+        .export-section {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .export-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .export-btn {
+            width: 100%;
+            padding: 8px 12px;
+            background: #f0f0f0;
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .export-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .query-templates {
+            list-style: none;
+        }
+        
+        .template-item {
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+            font-size: 13px;
+            background: #f5f7ff;
+        }
+        
+        .template-item:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .query-editor {
+            margin-bottom: 20px;
+        }
+        
+        .query-editor label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .query-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        .query-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .ai-section {
+            display: none;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .ai-section.show {
+            display: block;
+        }
+        
+        .ai-section label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .ai-query-input {
+            width: 100%;
+            min-height: 80px;
+            margin-bottom: 10px;
+        }
+        
+        .ai-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .query-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .query-actions-left {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .query-actions-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .query-actions-spacer {
+            flex: 1;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .query-actions-left .btn:first-child {
+            border-radius: 6px;
+        }
+        
+        .query-actions-left .btn:last-child {
+            border-radius: 6px;
+        }
+        
+        .query-actions-right .btn:first-child {
+            border-radius: 6px;
+        }
+        
+        .query-actions-right .btn:last-child {
+            border-radius: 6px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .results-section.show {
+            display: block;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .results-header h3 {
+            color: #333;
+            font-size: 18px;
+        }
+        
+        .results-meta {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .results-table-wrapper {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .results-table thead {
+            background: #f5f7ff;
+            position: sticky;
+            top: 0;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .results-table th {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .results-table td {
+            color: #666;
+        }
+        
+        .results-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .query-history {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .query-history h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .history-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .history-btn-clear {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .history-btn-clear:hover {
+            background: #e0e0e0;
+        }
+        
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .history-item {
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .history-item:hover {
+            background: #f5f7ff;
+        }
+        
+        .history-item.locked {
+            border-left: 3px solid #ffc107;
+            background: #fffbf0;
+        }
+        
+        .history-content {
+            flex: 1;
+            min-width: 0;
+            max-width: calc(1200px - 200px);
+            overflow: hidden;
+        }
+        
+        .history-query {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 5px;
+            word-break: break-word;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+        
+        .history-meta {
+            font-size: 12px;
+            color: #999;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .history-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        
+        .history-action-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .history-action-btn-load {
+            background: #667eea;
+            color: white;
+        }
+        
+        .history-action-btn-load:hover {
+            background: #5568d3;
+        }
+        
+        .history-action-btn-lock {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .history-action-btn-lock:hover {
+            background: #ffb300;
+        }
+        
+        .history-action-btn-lock.locked {
+            background: #28a745;
+            color: white;
+        }
+        
+        .history-action-btn-lock.locked:hover {
+            background: #218838;
+        }
+        
+        .history-action-btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .history-action-btn-delete:hover {
+            background: #c82333;
+        }
+        
+        .history-empty {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .modal-header h2 {
+            color: #333;
+            font-size: 20px;
+            margin: 0;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal-close:hover {
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-actions button {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/tables/{{ db_name }}" class="back-link">← Back to Tables</a>
+            <h1>SQL Query Editor</h1>
+            <p>Database: <strong id="db-name">{{ db_name }}</strong></p>
+        </div>
+        
+        <div class="layout">
+            <div class="sidebar">
+                <h2>Tables</h2>
+                <ul class="table-list" id="table-list">
+                    <li style="color: #999; font-size: 13px; padding: 8px;">Loading...</li>
+                </ul>
+                
+                <div class="export-section">
+                    <h3>Quick Export</h3>
+                    <select id="export-table-select" class="export-select">
+                        <option value="">Select table to export...</option>
+                    </select>
+                    <button class="export-btn" onclick="quickExportTable()">📥 Export Table</button>
+                </div>
+                
+                <h3>Quick Templates</h3>
+                <ul class="query-templates">
+                    <li class="template-item" onclick="useTemplate('select')">SELECT *</li>
+                    <li class="template-item" onclick="useTemplate('insert')">INSERT INTO</li>
+                    <li class="template-item" onclick="useTemplate('update')">UPDATE</li>
+                    <li class="template-item" onclick="useTemplate('delete')">DELETE FROM</li>
+                    <li class="template-item" onclick="useTemplate('create')">CREATE TABLE</li>
+                </ul>
+            </div>
+            
+            <div class="main-content">
+                <div id="alert" class="alert"></div>
+                
+                <div class="query-editor">
+                    <label for="query-input">SQL Query</label>
+                    <textarea id="query-input" class="query-textarea" placeholder="Enter your SQL query here...&#10;&#10;Example:&#10;SELECT * FROM users WHERE age > 18 LIMIT 10;"></textarea>
+                </div>
+                
+                <div class="ai-section" id="ai-section">
+                    <div>
+                        <label for="ai-query-input">查询需求（AI将生成SQL和注释）</label>
+                        <textarea id="ai-query-input" class="query-textarea ai-query-input" placeholder="描述您想要查询的内容...&#10;示例：查找年龄大于18的所有用户，并按创建日期排序&#10;注意：本功能会自动提交数据库表名及字段名用于生成SQL，但不会提交具体数据。请酌情使用。"></textarea>
+                    </div>
+                    <div class="ai-actions">
+                        <button class="btn btn-primary" id="ai-generate-btn" onclick="generateSQLWithAI()" style="flex: 1;">🤖 生成SQL（含注释）</button>
+                        <button class="btn btn-secondary" onclick="toggleAISection()">✕ 关闭</button>
+                    </div>
+                </div>
+                
+                <div class="query-actions">
+                    <div class="query-actions-left">
+                        <button class="btn btn-primary" id="execute-btn" onclick="executeQuery()">Execute Query</button>
+                        <button class="btn btn-secondary" id="export-btn" onclick="exportQueryAndResults()">📥 Export CSV</button>
+                        <button class="btn btn-secondary" onclick="formatQuery()">Format</button>
+                        <button class="btn btn-secondary" onclick="clearQuery()">Clear</button>
+                    </div>
+                    <div class="query-actions-spacer"></div>
+                    <div class="query-actions-right">
+                        <button class="btn btn-secondary" onclick="toggleAISection()">🤖 AI Generate SQL</button>
+                        <button class="btn btn-secondary" id="config-btn" onclick="openLLMConfig()" title="Configure LLM API">⚙️ LLM Config</button>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="color: #666;">Executing query...</p>
+                </div>
+                
+                <div class="results-section" id="results-section">
+                    <div class="results-header">
+                        <h3>Results</h3>
+                        <div class="results-meta" id="results-meta"></div>
+                    </div>
+                    <div class="results-table-wrapper">
+                        <table class="results-table" id="results-table">
+                            <thead id="results-header"></thead>
+                            <tbody id="results-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="query-history" id="query-history" style="display: none;">
+                    <h3>
+                        Query History
+                        <div class="history-controls">
+                            <button class="history-btn history-btn-clear" onclick="clearAllHistory()">Clear All</button>
+                        </div>
+                    </h3>
+                    <div class="history-list" id="history-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="llm-config-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>LLM API Configuration</h2>
+                <button class="modal-close" onclick="closeLLMConfig()">×</button>
+            </div>
+            
+            <div id="config-alert" class="alert"></div>
+            
+            <div class="form-group">
+                <label for="llm-enabled">
+                    <input type="checkbox" id="llm-enabled" onchange="updateLLMConfig()"> Enable LLM API
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label for="llm-api-url">API URL</label>
+                <input type="text" id="llm-api-url" placeholder="https://api.hunyuan.cloud.tencent.com/v1/chat/completions">
+            </div>
+            
+            <div class="form-group">
+                <label for="llm-api-key">API Key <a href="https://hunyuan.cloud.tencent.com/#/app/apiKeyManage">申请Key</a></label>
+                <input type="password" id="llm-api-key" placeholder="sk-...">
+            </div>
+            
+            <div class="form-group">
+                <label for="llm-model">Model Name</label>
+                <input type="text" id="llm-model" placeholder="hunyuan-turbos-latest">
+            </div>
+            
+            <div class="form-group">
+                <label for="llm-temperature">Temperature (0-1)</label>
+                <input type="number" id="llm-temperature" min="0" max="1" step="0.1" value="0.3">
+            </div>
+            
+            <div class="form-group">
+                <label for="llm-max-tokens">Max Tokens</label>
+                <input type="number" id="llm-max-tokens" min="100" value="1000">
+            </div>
+            
+            <div class="form-group">
+                <label for="llm-system-prompt">System Prompt</label>
+                <textarea id="llm-system-prompt" rows="8" style="width: 100%; padding: 10px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 13px; font-family: monospace; resize: vertical;" placeholder="Enter custom system prompt for SQL generation..."></textarea>
+                <small style="color: #666; font-size: 12px;">Define how the AI should generate SQL queries. Leave blank to use default prompt.</small>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="testLLMConnection()">🧪 Test Connection</button>
+                <button class="btn btn-primary" onclick="saveLLMConfig()">💾 Save Config</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const dbName = '{{ db_name }}';
+        const queryInput = document.getElementById('query-input');
+        const executeBtn = document.getElementById('execute-btn');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('results-section');
+        const alert = document.getElementById('alert');
+        let allTables = [];
+        let dbHistory = [];
+        let historyHash = null;
+        let historyLoaded = false;
+        
+        async function loadTables() {
+            try {
+                const dbPath = `databases/${dbName}`;
+                await fetch('/api/connect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ path: dbPath })
+                });
+                
+                const response = await fetch('/api/tables');
+                const data = await response.json();
+                
+                allTables = data.tables || [];
+                
+                const list = document.getElementById('table-list');
+                const exportSelect = document.getElementById('export-table-select');
+                
+                if (allTables.length === 0) {
+                    list.innerHTML = '<li style="color: #999; font-size: 13px; padding: 8px;">No tables</li>';
+                } else {
+                    list.innerHTML = allTables.map(table => `
+                        <li class="table-item" onclick="insertTableName('${table}')">${table}</li>
+                    `).join('');
+                    
+                    exportSelect.innerHTML = '<option value="">Select table to export...</option>' + 
+                        allTables.map(table => `<option value="${table}">${table}</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Error loading tables:', error);
+            }
+        }
+        
+        function insertTableName(tableName) {
+            const cursorPos = queryInput.selectionStart;
+            const textBefore = queryInput.value.substring(0, cursorPos);
+            const textAfter = queryInput.value.substring(cursorPos);
+            queryInput.value = textBefore + tableName + textAfter;
+            queryInput.focus();
+            queryInput.selectionStart = queryInput.selectionEnd = cursorPos + tableName.length;
+        }
+        
+        function useTemplate(type) {
+            const templates = {
+                select: 'SELECT * FROM table_name LIMIT 10;',
+                insert: 'INSERT INTO table_name (column1, column2) VALUES (value1, value2);',
+                update: 'UPDATE table_name SET column1 = value1 WHERE condition;',
+                delete: 'DELETE FROM table_name WHERE condition;',
+                create: 'CREATE TABLE table_name (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);'
+            };
+            queryInput.value = templates[type] || '';
+            queryInput.focus();
+        }
+        
+        function clearQuery() {
+            queryInput.value = '';
+            queryInput.focus();
+        }
+        
+        function formatQuery() {
+            let query = queryInput.value.trim();
+            
+            query = query
+                .replace(/\s+/g, ' ')
+                .replace(/\s*,\s*/g, ', ')
+                .replace(/\s*\(\s*/g, ' (')
+                .replace(/\s*\)\s*/g, ') ')
+                .replace(/\bSELECT\b/gi, 'SELECT')
+                .replace(/\bFROM\b/gi, '\nFROM')
+                .replace(/\bWHERE\b/gi, '\nWHERE')
+                .replace(/\bAND\b/gi, '\n  AND')
+                .replace(/\bOR\b/gi, '\n  OR')
+                .replace(/\bORDER BY\b/gi, '\nORDER BY')
+                .replace(/\bGROUP BY\b/gi, '\nGROUP BY')
+                .replace(/\bLIMIT\b/gi, '\nLIMIT')
+                .replace(/\bJOIN\b/gi, '\nJOIN')
+                .replace(/\bINNER JOIN\b/gi, '\nINNER JOIN')
+                .replace(/\bLEFT JOIN\b/gi, '\nLEFT JOIN')
+                .replace(/\bRIGHT JOIN\b/gi, '\nRIGHT JOIN');
+            
+            queryInput.value = query;
+        }
+        
+        function showAlert(message, type) {
+            alert.textContent = message;
+            alert.className = `alert alert-${type} show`;
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+        
+        function toggleAISection() {
+            const aiSection = document.getElementById('ai-section');
+            aiSection.classList.toggle('show');
+        }
+        
+        /**
+         * 优化版AI生成SQL函数
+         * - 直接接收LLM的完整响应
+         * - 无需前端拆解，直接显示完整内容
+         * - 改进错误处理和用户反馈
+         */
+        async function generateSQLWithAI() {
+            const userQuery = document.getElementById('ai-query-input').value.trim();
+            
+            if (!userQuery) {
+                showAlert('请输入查询需求', 'error');
+                return;
+            }
+            
+            const aiGenerateBtn = document.getElementById('ai-generate-btn');
+            const originalBtnText = aiGenerateBtn.innerHTML;
+            aiGenerateBtn.disabled = true;
+            aiGenerateBtn.innerHTML = '⏳ 生成中...';
+            loading.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/llm/generate-sql', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ db_name: dbName, query: userQuery })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    // 优化：直接使用完整内容，优先使用新的content字段
+                    const fullContent = data.content || (data.sql + (data.explanation ? '\n' + data.explanation : ''));
+                    
+                    // 填入查询框
+                    queryInput.value = fullContent;
+                    queryInput.focus();
+                    
+                    // 统计信息
+                    const lines = fullContent.split('\n');
+                    const sqlLine = lines[0];
+                    const commentLines = lines.length - 1;
+                    
+                    showAlert(
+                        `✅ SQL生成成功！（${sqlLine.length}字符，${commentLines}行注释）`,
+                        'success'
+                    );
+                } else {
+                    // 改进的错误处理
+                    handleGenerateError(data.error || 'Failed to generate SQL', response.status);
+                }
+            } catch (error) {
+                console.error('AI生成SQL错误:', error);
+                showAlert(
+                    `❌ 网络错误: ${error.message}. 请检查网络连接后重试。`,
+                    'error'
+                );
+            } finally {
+                aiGenerateBtn.disabled = false;
+                aiGenerateBtn.innerHTML = originalBtnText;
+                loading.classList.remove('show');
+            }
+        }
+        
+        /**
+         * 统一的错误处理函数
+         */
+        function handleGenerateError(errorMsg, statusCode) {
+            let userMessage = '❌ ';
+            
+            // 根据错误类型提供具体指导
+            if (errorMsg.includes('not configured') || errorMsg.includes('disabled')) {
+                userMessage += `配置错误: ${errorMsg}\n💡 请点击右上角 ⚙️ LLM Config 按钮进行配置。`;
+            } else if (errorMsg.includes('timeout') || statusCode === 504) {
+                userMessage += `请求超时: ${errorMsg}\n💡 请稍后重试，或检查网络连接。`;
+            } else if (errorMsg.includes('API error') || statusCode === 503) {
+                userMessage += `API错误: ${errorMsg}\n💡 请检查API配置和网络连接。`;
+            } else if (errorMsg.includes('Database') && errorMsg.includes('not found')) {
+                userMessage += `数据库错误: ${errorMsg}\n💡 请确认数据库文件存在。`;
+            } else if (errorMsg.includes('No tables found')) {
+                userMessage += `${errorMsg}\n💡 请先导入数据。`;
+            } else {
+                userMessage += errorMsg;
+            }
+            
+            showAlert(userMessage, 'error');
+        }
+        
+        async function executeQuery() {
+            const query = queryInput.value.trim();
+            
+            if (!query) {
+                showAlert('Please enter a SQL query', 'error');
+                return;
+            }
+            
+            executeBtn.disabled = true;
+            loading.classList.add('show');
+            resultsSection.classList.remove('show');
+            
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ db_name: dbName, query })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.type === 'select') {
+                        displayResults(data);
+                        showAlert(`Query executed successfully. ${data.count} rows returned.`, 'success');
+                    } else {
+                        showAlert(data.message, 'success');
+                        resultsSection.classList.remove('show');
+                    }
+                    
+                    loadHistory(true);
+                } else {
+                    showAlert(data.error || 'Query execution failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                executeBtn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+        
+        function displayResults(data) {
+            const thead = document.getElementById('results-header');
+            const tbody = document.getElementById('results-body');
+            const meta = document.getElementById('results-meta');
+            
+            meta.textContent = `${data.count} rows returned`;
+            
+            thead.innerHTML = '<tr>' + data.columns.map(col => `<th>${col}</th>`).join('') + '</tr>';
+            
+            if (data.rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; color: #999;">No results</td></tr>';
+            } else {
+                tbody.innerHTML = data.rows.map(row => 
+                    '<tr>' + row.map(cell => `<td>${cell !== null ? cell : '<em style="color: #999;">NULL</em>'}</td>`).join('') + '</tr>'
+                ).join('');
+            }
+            
+            resultsSection.classList.add('show');
+        }
+        
+        async function quickExportTable() {
+            const tableName = document.getElementById('export-table-select').value;
+            
+            if (!tableName) {
+                showAlert('Please select a table to export', 'error');
+                return;
+            }
+            
+            const exportBtn = document.querySelector('.export-btn');
+            exportBtn.disabled = true;
+            loading.classList.add('show');
+            showAlert('Exporting table...', 'info');
+            
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        db_name: dbName,
+                        table_name: tableName
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `${tableName}.csv`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(url);
+                    showAlert(`Table "${tableName}" exported successfully`, 'success');
+                } else {
+                    const data = await response.json();
+                    showAlert('Export failed: ' + (data.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                exportBtn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+        
+        async function exportQueryAndResults() {
+            const query = queryInput.value.trim();
+            
+            if (!query) {
+                showAlert('Please enter a SQL query', 'error');
+                return;
+            }
+            
+            const exportBtn = document.getElementById('export-btn');
+            exportBtn.disabled = true;
+            loading.classList.add('show');
+            showAlert('Executing query...', 'info');
+            
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ db_name: dbName, query })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.type === 'select') {
+                    const { columns, rows } = data;
+                    
+                    let csv = columns.map(col => escapeCSVField(col)).join(',') + '\n';
+                    rows.forEach(row => {
+                        csv += row.map(cell => escapeCSVField(cell)).join(',') + '\n';
+                    });
+                    
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    const url = URL.createObjectURL(blob);
+                    
+                    const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+                    link.setAttribute('href', url);
+                    link.setAttribute('download', `query_result_${timestamp}.csv`);
+                    link.style.visibility = 'hidden';
+                    
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    showAlert(`Export completed: ${rows.length} rows exported successfully`, 'success');
+                } else if (response.ok) {
+                    showAlert('Query executed but no results to export (non-SELECT query)', 'info');
+                } else {
+                    showAlert(data.error || 'Query execution failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                exportBtn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+        
+        function escapeCSVField(field) {
+            if (field === null || field === undefined) {
+                return '';
+            }
+            const str = String(field);
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        }
+        
+        function generateHistoryHash(history) {
+            const historyStr = JSON.stringify(history);
+            let hash = 0;
+            for (let i = 0; i < historyStr.length; i++) {
+                const char = historyStr.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString();
+        }
+        
+        async function loadHistory(forceUpdate = false) {
+            try {
+                const response = await fetch(`/api/history?db_name=${dbName}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const newHistory = data.history || [];
+                    const newHash = generateHistoryHash(newHistory);
+                    
+                    if (forceUpdate || historyHash !== newHash) {
+                        dbHistory = newHistory;
+                        historyHash = newHash;
+                        updateHistoryDisplay();
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+        
+        function updateHistoryDisplay() {
+            const historySection = document.getElementById('query-history');
+            const historyList = document.getElementById('history-list');
+            
+            if (dbHistory.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+            
+            historySection.style.display = 'block';
+            historyList.innerHTML = dbHistory.map((item) => {
+                const isLocked = item.is_locked === 1;
+                const lockBtnClass = isLocked ? 'history-action-btn-lock locked' : 'history-action-btn-lock';
+                const lockBtnText = isLocked ? '🔒 Locked' : '🔓 Lock';
+                const queryPreview = item.query.substring(0, 80);
+                const queryTruncated = item.query.length > 80 ? '...' : '';
+                const itemId = item.id;
+                const unlockText = isLocked ? 'Unlock' : 'Lock';
+                
+                return `
+                    <div class="history-item ${isLocked ? 'locked' : ''}">
+                        <div class="history-content" onclick="loadHistoryQuery(${itemId})">
+                            <div class="history-query">${escapeHtml(queryPreview)}${queryTruncated}</div>
+                            <div class="history-meta">
+                                <span>${item.executed_at}</span>
+                                ${item.result_count > 0 ? `<span>${item.result_count} rows</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="history-actions">
+                            <button class="history-action-btn history-action-btn-load" onclick="loadHistoryQuery(${itemId})" title="Load this query">Load</button>
+                            <button class="history-action-btn ${lockBtnClass}" onclick="toggleHistoryLock(${itemId})" title="${unlockText}">${lockBtnText}</button>
+                            <button class="history-action-btn history-action-btn-delete" onclick="deleteHistoryRecord(${itemId})" title="Delete">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function loadHistoryQuery(historyId) {
+            const item = dbHistory.find(h => h.id === historyId);
+            if (item) {
+                queryInput.value = item.query;
+                queryInput.focus();
+            }
+        }
+        
+        async function toggleHistoryLock(historyId) {
+            try {
+                const response = await fetch(`/api/history/${historyId}/toggle-lock?db_name=${dbName}`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    loadHistory(true);
+                    showAlert('Lock status updated', 'success');
+                } else {
+                    showAlert('Failed to update lock status', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+        
+        async function deleteHistoryRecord(historyId) {
+            if (!confirm('Delete this history record?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/history/${historyId}?db_name=${dbName}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    loadHistory(true);
+                    showAlert('History record deleted', 'success');
+                } else {
+                    showAlert('Failed to delete history record', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+        
+        async function clearAllHistory() {
+            if (!confirm('Clear all unlocked history records? Locked records will be preserved.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/history/clear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ db_name: dbName })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    loadHistory(true);
+                    showAlert('History cleared', 'success');
+                } else {
+                    showAlert('Failed to clear history', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+        
+        // LLM Configuration Functions
+        async function openLLMConfig() {
+            const modal = document.getElementById('llm-config-modal');
+            modal.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/llm/config');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const config = data.config;
+                    document.getElementById('llm-enabled').checked = config.enabled || false;
+                    document.getElementById('llm-api-url').value = config.api_url || '';
+                    document.getElementById('llm-api-key').value = '';
+                    document.getElementById('llm-model').value = config.model || '';
+                    document.getElementById('llm-temperature').value = config.temperature || 0.3;
+                    document.getElementById('llm-max-tokens').value = config.max_tokens || 1000;
+                    document.getElementById('llm-system-prompt').value = config.system_prompt || '';
+                }
+            } catch (error) {
+                console.error('Error loading config:', error);
+            }
+        }
+        
+        function closeLLMConfig() {
+            const modal = document.getElementById('llm-config-modal');
+            modal.classList.remove('show');
+        }
+        
+        function showConfigAlert(message, type) {
+            const configAlert = document.getElementById('config-alert');
+            configAlert.textContent = message;
+            configAlert.className = `alert alert-${type} show`;
+            setTimeout(() => {
+                configAlert.classList.remove('show');
+            }, 5000);
+        }
+        
+        async function saveLLMConfig() {
+            const apiKey = document.getElementById('llm-api-key').value.trim();
+            const systemPrompt = document.getElementById('llm-system-prompt').value.trim();
+            
+            const config = {
+                enabled: document.getElementById('llm-enabled').checked,
+                api_url: document.getElementById('llm-api-url').value.trim(),
+                model: document.getElementById('llm-model').value.trim(),
+                temperature: parseFloat(document.getElementById('llm-temperature').value),
+                max_tokens: parseInt(document.getElementById('llm-max-tokens').value)
+            };
+            
+            // Only include api_key if it's actually provided
+            if (apiKey && apiKey !== '***') {
+                config.api_key = apiKey;
+            }
+            
+            // Only include system_prompt if it's provided
+            if (systemPrompt) {
+                config.system_prompt = systemPrompt;
+            }
+            
+            if (!config.api_url || !config.model) {
+                showConfigAlert('API URL and Model are required fields', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/llm/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showConfigAlert('Configuration saved successfully', 'success');
+                    setTimeout(() => {
+                        closeLLMConfig();
+                    }, 1500);
+                } else {
+                    showConfigAlert(data.error || 'Failed to save configuration', 'error');
+                }
+            } catch (error) {
+                showConfigAlert('Error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testLLMConnection() {
+            const testBtn = event.target;
+            testBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/llm/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showConfigAlert('Connection successful!', 'success');
+                } else {
+                    showConfigAlert(data.error || 'Connection failed', 'error');
+                }
+            } catch (error) {
+                showConfigAlert('Error: ' + error.message, 'error');
+            } finally {
+                testBtn.disabled = false;
+            }
+        }
+        
+        queryInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                executeQuery();
+            }
+            
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = queryInput.selectionStart;
+                const end = queryInput.selectionEnd;
+                queryInput.value = queryInput.value.substring(0, start) + '  ' + queryInput.value.substring(end);
+                queryInput.selectionStart = queryInput.selectionEnd = start + 2;
+            }
+        });
+        
+        document.getElementById('llm-config-modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('llm-config-modal')) {
+                closeLLMConfig();
+            }
+        });
+        
+        loadTables();
+        loadHistory(true).then(() => {
+            historyLoaded = true;
+        });
+    </script>
+</body>
+</html>

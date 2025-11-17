@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLite Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .actions-left {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .actions-right {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: white;
+            color: #000000;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .btn-info {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.6);
+        }
+        
+        .btn-info:hover {
+            background: rgba(255,255,255,0.25);
+            border-color: white;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .database-list {
+            list-style: none;
+        }
+        
+        .database-item {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .database-item:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+        
+        .database-info {
+            flex: 1;
+        }
+        
+        .database-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .database-meta {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .database-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+            letter-spacing: 0.3px;
+        }
+        
+        .btn-small:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        
+        .btn-small:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-header {
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            color: #333;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        /* 使用说明模态窗口样式 */
+        .help-modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 90%;
+            max-height: 90vh;
+            width: auto;
+            position: relative;
+        }
+        
+        .help-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .help-modal-header h3 {
+            color: #333;
+            font-size: 24px;
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .help-modal-body {
+            text-align: center;
+            max-height: calc(90vh - 120px);
+            overflow-y: auto;
+        }
+        
+        .help-modal-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Excel救星</h1>
+            <p>超大Excel文件打不开？多个Excel不好统计？<br>
+                1）打开Excel救星、2）导入Excel文件、3）AI协助生成SQL查询命令、4）一键查询或导出。</p>
+        </div>
+        
+        <div class="actions">
+            <div class="actions-left">
+                <button class="btn btn-primary" onclick="showCreateModal()">+ Create Database</button>
+                <button class="btn btn-secondary" onclick="refreshDatabases()">🔄 Refresh</button>
+            </div>
+            <div class="actions-right">
+                <button class="btn btn-info" onclick="showHelpModal()">📖 使用说明</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Your Databases</h2>
+            <ul class="database-list" id="database-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📦</div>
+                    <p>No databases found. Create one to get started!</p>
+                </div>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Create Database Modal -->
+    <div class="modal" id="create-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Database</h3>
+            </div>
+            <form id="create-form">
+                <div class="form-group">
+                    <label for="db-name">Database Name</label>
+                    <input type="text" id="db-name" placeholder="my_database" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="hideCreateModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Help Modal -->
+    <div class="modal" id="help-modal">
+        <div class="help-modal-content">
+            <div class="help-modal-header">
+                <h3>使用说明</h3>
+                <button class="close-btn" onclick="hideHelpModal()" title="关闭">&times;</button>
+            </div>
+            <div class="help-modal-body">
+                <img src="/static/README.gif" alt="使用说明" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <p style="display: none; color: #999; padding: 40px;">使用说明图片加载失败</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showCreateModal() {
+            document.getElementById('create-modal').classList.add('show');
+        }
+        
+        function hideCreateModal() {
+            document.getElementById('create-modal').classList.remove('show');
+            document.getElementById('create-form').reset();
+        }
+        
+        function showHelpModal() {
+            document.getElementById('help-modal').classList.add('show');
+        }
+        
+        function hideHelpModal() {
+            document.getElementById('help-modal').classList.remove('show');
+        }
+        
+        // 点击模态窗口背景关闭
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                if (e.target.id === 'create-modal') {
+                    hideCreateModal();
+                } else if (e.target.id === 'help-modal') {
+                    hideHelpModal();
+                }
+            }
+        });
+        
+        // ESC键关闭模态窗口
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideCreateModal();
+                hideHelpModal();
+            }
+        });
+        
+        async function refreshDatabases() {
+            try {
+                const response = await fetch('/api/databases');
+                const databases = await response.json();
+                
+                const list = document.getElementById('database-list');
+                
+                if (databases.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📦</div>
+                            <p>No databases found. Create one to get started!</p>
+                        </div>
+                    `;
+                } else {
+                    list.innerHTML = databases.map(db => `
+                        <li class="database-item">
+                            <div class="database-info">
+                                <div class="database-name">${db.name}</div>
+                                <div class="database-meta">${db.size} • Modified: ${db.modified}</div>
+                            </div>
+                            <div class="database-actions">
+                                <button class="btn btn-primary btn-small" onclick="openDatabase('${db.name}')">Open</button>
+                                <button class="btn btn-primary btn-small" onclick="importData('${db.name}')">Import</button>
+                                <button class="btn btn-danger btn-small" onclick="deleteDatabase('${db.name}')">Delete</button>
+                            </div>
+                        </li>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error fetching databases:', error);
+            }
+        }
+        
+        function openDatabase(name) {
+            window.location.href = `/tables/${name}`;
+        }
+        
+        function importData(name) {
+            window.location.href = `/import/${name}`;
+        }
+        
+        async function deleteDatabase(name) {
+            if (!confirm(`Are you sure you want to delete "${name}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/databases/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // alert(data.message);
+                    refreshDatabases();
+                } else {
+                    alert(data.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        document.getElementById('create-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            let name = document.getElementById('db-name').value.trim();
+            if (!name.endsWith('.db')) {
+                name += '.db';
+            }
+            
+            try {
+                const response = await fetch('/api/databases/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // alert(data.message);
+                    hideCreateModal();
+                    refreshDatabases();
+                } else {
+                    alert(data.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+        
+        // Load databases on page load
+        refreshDatabases();
+    </script>
+</body>
+</html>

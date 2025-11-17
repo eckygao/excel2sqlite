@@ -1,0 +1,20 @@
+# Development dependencies for Excel to SQLite Web Application
+# Includes testing, linting, and development tools
+
+# Production dependencies
+-r requirements-prod.txt
+
+# Testing
+pytest>=7.0.0
+pytest-cov>=4.0.0
+
+# Code quality
+pylint>=2.15.0
+flake8>=5.0.0
+black>=22.0.0
+
+# Type checking
+mypy>=0.990
+
+# Documentation
+sphinx>=5.0.0
