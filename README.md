@@ -2,6 +2,9 @@
 
 > 一个简单易用的网页应用，让你轻松管理Excel数据和数据库
 
+
+开发过程说明及Prompt已发布在腾讯云开发者社区[《Vibe Coding：从设计到落地，技术小白也能零帧起手开发智能应用》](https://cloud.tencent.com/developer/article/2590195)
+
 ## 📖 目录
 
 - [产品介绍](#产品介绍)
@@ -288,9 +291,9 @@ AI助手可以帮你用自然语言生成SQL查询。你不需要懂SQL，只需
 | 参数 | 说明 | 默认值 |
 |------|------|--------|
 | Enable LLM API | 是否启用AI功能 | 关闭 |
-| API URL | 腾讯云API地址 | https://api.openai.com/v1/chat/completions |
+| API URL | 腾讯云API地址 | https://api.hunyuan.cloud.tencent.com/v1/chat/completions |
 | API Key | 腾讯云API密钥 | 无 |
-| Model Name | 使用的AI模型 | gpt-3.5-turbo |
+| Model Name | 使用的AI模型 | hunyuan-turbos-latest |
 | Temperature | 回答的创意程度（0-1） | 0.3 |
 | Max Tokens | 回答的最大长度 | 1000 |
 
