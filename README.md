@@ -5,6 +5,8 @@
 
 开发过程说明及Prompt已发布在腾讯云开发者社区[《Vibe Coding：从设计到落地，技术小白也能零帧起手开发智能应用》](https://cloud.tencent.com/developer/article/2590195)
 
+![readme.gif#640px #360px](https://github.com/eckygao/excel2sqlite/blob/main/static/README.gif)
+
 ## 📖 目录
 
 - [产品介绍](#产品介绍)
